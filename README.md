@@ -4,6 +4,18 @@ A Three.js game about a bald climber leaping between cliffs and stone pillars.
 Hold to charge, aim, release to leap. Mind the wind, the slippery rims and the
 ledges that crumble.
 
+## How a run works
+
+Each ledge you reach adds one to your score. Hold longer for a stronger jump,
+then release when your aim lines up. Wind can push you off course; a well-timed
+rope swing can carry you past a gap. A fall ends the run.
+
+- **Daily climb:** everyone gets the same course for the UTC date and three attempts.
+- **Ghost and replay:** race alongside your personal best, or scrub through a fall
+  in slow motion to see where the jump went wrong.
+- **Checkpoint practice:** retry a tricky section without changing your best score or ghost.
+- **Controls and language:** play with mouse, keyboard or touch, in English or Brazilian Portuguese.
+
 ## Run
 
 ```sh
