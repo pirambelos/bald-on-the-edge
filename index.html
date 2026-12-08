@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="Bald on the Edge - leap between cliffs, mind the wind." />
+    <title>Bald on the Edge</title>
+  </head>
+  <body>
+    <!-- Structure only: every visible text is filled in from src/strings.js by src/hud.js. -->
+    <div id="app"></div>
+
+    <div id="hud" class="dimmed">
+      <div class="hud-top">
+        <div class="score-box">
+          <span class="label" data-text="scoreLabel"></span>
+          <span id="score">0</span>
+        </div>
+        <div class="score-box best">
+          <span class="label" data-text="bestLabel"></span>
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div id="wind">
+        <svg id="wind-arrow" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 3 L31 18 L24 18 L24 37 L16 37 L16 18 L9 18 Z" />
+        </svg>
+        <span id="wind-speed"></span>
+        <span class="label" data-text="windLabel"></span>
+      </div>
+
+      <div id="weather">
+        <span id="weather-icon" aria-hidden="true"></span>
+        <span id="weather-label"></span>
+        <span id="weather-ahead" class="hidden"></span>
+      </div>
+
+      <div id="zone"></div>
+      <div id="climber-badge"></div>
+      <div id="profile-badge"></div>
+      <div id="power"><div id="power-fill"></div></div>
+      <div id="lamp" class="hidden">
+        <div id="lamp-bar"><div id="lamp-fill"></div></div>
+        <span class="label" data-text-night="lamp"></span>
+      </div>
+
+      <div id="ghost-score" class="hidden"></div>
+      <div id="toast"></div>
+      <div id="seed"></div>
+      <button id="photo-open" type="button" aria-label="Photo mode">&#128247;</button>
+      <button id="settings-hud" type="button">&#9881;</button>
+    </div>
+
+    <div id="screen-start" class="screen">
+      <div class="panel">
+        <h1 data-html="title"></h1>
+        <p class="tagline" data-text="tagline"></p>
+        <div id="profile-bar" class="profile-bar">
+          <label for="profile-switch" id="profile-label"></label>
+          <b id="profile-name"></b>
+          <select id="profile-switch"></select>
+          <button id="profiles-open" type="button"></button>
+        </div>
+        <ul class="controls" id="controls"></ul>
+        <p class="cta" data-text="startPrompt"></p>
+        <p><button id="continue-checkpoint" type="button" class="hidden"></button></p>
+        <p><button id="tutorial-start" type="button"></button> <button id="race-start" type="button"></button> <button id="wardrobe-open" type="button"></button> <button id="settings-open" type="button"></button> <button id="history-open" type="button"></button></p>
+        <div id="climber-pick" class="climber-pick"></div>
+        <div class="challenge-box">
+          <input id="challenge-input" type="text" spellcheck="false" autocomplete="off" />
+          <button id="challenge-paste" type="button"></button>
+          <button id="challenge-accept" type="button"></button>
+          <p id="challenge-msg" class="challenge-msg"></p>
+        </div>
+        <div class="daily">
+          <button id="daily-start" type="button"></button>
+          <p id="daily-info"></p>
+          <ol id="daily-history"></ol>
+          <p id="daily-streak"></p>
+        </div>
+        <p class="best-line"><span data-text="bestLabel"></span>: <b id="start-best">0</b></p>
+        <p class="audio-line">
+          <button id="mute-toggle" type="button" aria-pressed="false"></button>
+          <label for="volume" data-text-sound="volume"></label>
+          <input id="volume" type="range" min="0" max="1" />
+          <label for="music-volume" data-text-sound="music"></label>
+          <input id="music-volume" type="range" min="0" max="1" />
+        </p>
+        <p class="ghost-line">
+          <button id="ghost-toggle" type="button" aria-pressed="true"></button>
+          <span id="ghost-hint"></span>
+        </p>
+      </div>
+    </div>
+
+    <div id="screen-over" class="screen hidden">
+      <div class="panel">
+        <h2 id="over-cause"></h2>
+        <p class="final"><span data-text="finalScoreLabel"></span> <b id="over-score">0</b></p>
+        <p class="best-line">
+          <span data-text="bestLabel"></span> <b id="over-best">0</b>
+          <span id="over-new" class="hidden" data-text="newBest"></span>
+        </p>
+        <p id="over-practice" class="practice-note hidden"></p>
+        <p id="over-daily" class="daily-result hidden"></p>
+        <p id="over-cap" class="cap-kept hidden" data-text="capKept"></p>
+        <p id="over-ghost" class="ghost-saved hidden"></p>
+        <p id="over-challenge" class="challenge-result hidden"></p>
+        <p id="over-hint" class="cta" data-text="restartPrompt"></p>
+        <p class="over-actions">
+          <button id="over-watch" type="button" class="hidden" data-text-replay="watch"></button>
+          <button id="over-from-checkpoint" type="button" class="hidden"></button>
+          <button id="over-from-start" type="button" data-text-checkpoint="fromStart"></button>
+          <button id="over-leave-challenge" type="button" class="hidden"></button>
+        </p>
+        <div class="share">
+          <input id="share-name" type="text" autocomplete="off" />
+          <button id="share-copy" type="button"></button>
+          <p id="share-msg" class="challenge-msg"></p>
+          <textarea id="share-code" class="hidden" readonly rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="replay" class="hidden">
+      <div class="replay-bar">
+        <span class="replay-title" data-text-replay="title"></span>
+        <button id="replay-play" type="button"></button>
+        <input id="replay-scrub" type="range" min="0" value="0" />
+        <span id="replay-time"></span>
+        <button id="replay-photo" type="button"></button>
+        <button id="replay-close" type="button" data-text-replay="close"></button>
+        <span class="replay-hint" data-text-replay="hint"></span>
+      </div>
+    </div>
+
+    <div id="screen-wardrobe" class="screen hidden">
+      <div class="panel wardrobe-panel">
+        <h2 id="wardrobe-title"></h2>
+        <div id="wardrobe-players" class="wardrobe-tabs"></div>
+        <div id="wardrobe-slots"></div>
+        <p id="wardrobe-info" class="wardrobe-info"></p>
+        <h3 id="wardrobe-ach-title"></h3>
+        <ul id="wardrobe-achievements" class="wardrobe-achievements"></ul>
+        <p><button id="wardrobe-close" type="button"></button></p>
+      </div>
+    </div>
+
+    <div id="screen-profiles" class="screen hidden">
+      <div class="panel profiles-panel">
+        <h2 id="profiles-title"></h2>
+        <ul id="profiles-list" class="profiles-list"></ul>
+        <div id="profiles-confirm" class="profiles-confirm hidden">
+          <p id="profiles-confirm-text"></p>
+          <button id="profiles-confirm-no" type="button"></button>
+          <button id="profiles-confirm-yes" type="button" class="danger"></button>
+        </div>
+        <p class="profiles-new">
+          <input id="profiles-new-name" type="text" autocomplete="off" spellcheck="false" />
+          <button id="profiles-create" type="button"></button>
+        </p>
+        <p id="profiles-msg" class="profiles-msg" role="status"></p>
+        <h3 id="profile-race-title"></h3>
+        <p class="profile-race">
+          <label for="profile-race-0" id="profile-race-label-0"></label>
+          <select id="profile-race-0"></select>
+          <label for="profile-race-1" id="profile-race-label-1"></label>
+          <select id="profile-race-1"></select>
+        </p>
+        <p><button id="profiles-close" type="button"></button></p>
+      </div>
+    </div>
+
+    <div id="unlock-banner" class="hidden"></div>
+
+    <div id="captions" aria-live="polite"></div>
+
+    <div id="zone-card" class="hidden" aria-live="polite"><h2 id="zone-card-title"></h2><p id="zone-card-text"></p></div>
+
+    <div id="photo-panel" class="hidden" data-photo-ui></div>
+    <button id="photo-show" type="button" class="hidden" data-photo-ui></button>
+
+    <div id="screen-history" class="screen hidden">
+      <div class="panel history-panel" id="history-panel"></div>
+    </div>
+
+    <div id="screen-settings" class="screen hidden">
+      <div class="panel settings-panel" id="settings-panel"></div>
+    </div>
+
+    <div id="tutorial-panel" class="hidden">
+      <div class="tutorial-progress" id="tutorial-progress"></div>
+      <h3 id="tutorial-title"></h3>
+      <p id="tutorial-hint"></p>
+      <p class="tutorial-actions">
+        <button id="tutorial-retry" type="button" class="hidden"></button>
+        <button id="tutorial-done" type="button" class="hidden"></button>
+        <button id="tutorial-leave" type="button"></button>
+      </p>
+    </div>
+
+    <div id="tutorial-offer" class="screen hidden">
+      <div class="panel">
+        <h2 id="tutorial-offer-title"></h2>
+        <p id="tutorial-offer-text"></p>
+        <p class="over-actions">
+          <button id="tutorial-offer-start" type="button"></button>
+          <button id="tutorial-offer-skip" type="button"></button>
+        </p>
+      </div>
+    </div>
+
+    <div id="race-hud" class="hidden">
+      <div id="race-divider"></div>
+    </div>
+
+    <div id="race-result" class="screen hidden">
+      <div class="panel">
+        <h2 id="race-winner"></h2>
+        <p id="race-times"></p>
+        <p class="over-actions">
+          <button id="race-again" type="button"></button>
+          <button id="race-back" type="button"></button>
+        </p>
+      </div>
+    </div>
+
+    <div id="fatal" class="screen hidden"><div class="panel" id="fatal-message"></div></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

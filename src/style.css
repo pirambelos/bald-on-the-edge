@@ -1,0 +1,1582 @@
+:root {
+  /* Colour variables (--ink, --accent, ...) are set from src/theme.js at start-up. */
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--page-bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app,
+#app canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+  text-shadow: 0 2px 6px var(--shadow);
+  transition: opacity 0.3s;
+}
+
+#hud.dimmed {
+  opacity: 0.35;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.hud-top,
+#wind,
+#weather {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.hud-top {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  display: flex;
+  gap: 22px;
+}
+
+.score-box {
+  text-align: center;
+}
+
+#score,
+#best {
+  display: inline-block;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.best #best {
+  font-size: 26px;
+  opacity: 0.85;
+}
+
+#score.bump {
+  animation: bump 0.35s ease-out;
+}
+
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+
+#wind {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 96px;
+  text-align: center;
+}
+
+#wind-arrow {
+  width: 54px;
+  height: 54px;
+  fill: var(--ink);
+  filter: drop-shadow(0 2px 4px var(--shadow));
+  transition: transform 0.4s ease-out, opacity 0.4s;
+}
+
+#wind-speed {
+  display: block;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+#power {
+  position: absolute;
+  left: 24px;
+  bottom: 28px;
+  width: 18px;
+  height: 180px;
+  border: 2px solid var(--track-border);
+  border-radius: 10px;
+  background: var(--track);
+  overflow: hidden;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+#power.active {
+  opacity: 1;
+}
+
+#power-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  background: linear-gradient(to top, var(--power-low), var(--power-mid) 60%, var(--power-high));
+}
+
+#toast {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translate(-50%, 0) scale(0.8);
+  font-size: 34px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+#toast.good { color: var(--good); }
+#toast.warn { color: var(--warn); }
+#toast.bad { color: var(--bad); }
+
+#seed {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto; /* the start panel may be taller than short screens */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, var(--vignette-inner), var(--vignette-outer));
+  color: var(--ink);
+  text-shadow: 0 2px 8px var(--shadow);
+  text-align: center;
+  cursor: pointer;
+}
+
+.screen.hidden,
+.hidden {
+  display: none !important;
+}
+
+.panel {
+  max-width: 560px;
+  padding: 28px 34px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(40px, 8vw, 72px);
+  letter-spacing: 0.02em;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 6vw, 48px);
+}
+
+.tagline {
+  margin: 0 0 22px;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.controls {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.controls b {
+  color: var(--accent);
+}
+
+.cta {
+  font-size: 20px;
+  font-weight: 700;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.cta.waiting {
+  visibility: hidden;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.55; }
+}
+
+.final {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+
+.final b {
+  font-size: 40px;
+  color: var(--accent);
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.best-line {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+#over-new {
+  margin-left: 8px;
+  color: var(--good);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  #score { font-size: 32px; }
+  #power { height: 130px; }
+  .controls { font-size: 14px; }
+}
+
+#fatal {
+  cursor: default;
+}
+
+#fatal .panel {
+  background: var(--panel);
+  border-radius: 14px;
+}
+
+#ghost-score {
+  position: absolute;
+  top: 92px;
+  left: 20px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ghost);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ghost-line {
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+#ghost-toggle,
+#mute-toggle,
+#daily-start,
+#continue-checkpoint,
+#race-start,
+#wardrobe-open,
+#wardrobe-close,
+.climber-row button,
+#history-open,
+.history-panel button,
+#replay-photo,
+#photo-panel button,
+#photo-show,
+#settings-open,
+.settings-panel button,
+#tutorial-start,
+#tutorial-retry,
+#tutorial-done,
+#tutorial-leave,
+#tutorial-offer-start,
+#tutorial-offer-skip,
+#challenge-paste,
+#challenge-accept,
+#share-copy,
+#over-leave-challenge,
+.over-actions button,
+.replay-bar button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--ghost);
+  border-radius: 999px;
+  padding: 6px 16px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+#ghost-toggle[aria-pressed='false'],
+#mute-toggle[aria-pressed='true'] {
+  border-color: var(--track-border);
+  opacity: 0.7;
+}
+
+#ghost-hint,
+.ghost-saved {
+  color: var(--ghost);
+}
+
+.cap-kept {
+  color: var(--good);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.audio-line {
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+#mute-toggle {
+  border-color: var(--accent);
+}
+
+#volume {
+  width: 140px;
+  margin-left: 8px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-height: 720px) {
+  h1 { font-size: clamp(32px, 6vw, 52px); }
+  .tagline { margin-bottom: 12px; }
+  .controls { line-height: 1.5; margin-bottom: 12px; font-size: 14px; }
+  .audio-line, .ghost-line { margin: 8px 0; }
+}
+
+.daily {
+  margin: 14px auto 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+#daily-start {
+  border-color: var(--accent);
+  margin-right: 0;
+  font-size: 17px;
+}
+
+#daily-start:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#daily-info,
+#daily-streak {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+#daily-streak {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#daily-history {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  margin: 6px 0;
+}
+
+#daily-history li {
+  min-width: 42px;
+  padding: 3px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--track-border);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+#daily-history li b {
+  display: block;
+  font-size: 15px;
+}
+
+#daily-history li.played b {
+  color: var(--good);
+}
+
+#daily-history li.today {
+  border-color: var(--accent);
+}
+
+.daily-result {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#weather {
+  position: absolute;
+  top: 128px;
+  right: 20px;
+  width: 96px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#weather-icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 2px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#weather-ahead {
+  display: block;
+  margin-top: 4px;
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.25;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+#continue-checkpoint,
+#over-from-checkpoint {
+  border-color: var(--good);
+}
+
+.over-actions button {
+  margin: 4px 6px;
+}
+
+.practice-note {
+  color: var(--warn);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+#over-watch {
+  border-color: var(--accent);
+}
+
+#replay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  color: var(--ink);
+  text-shadow: 0 2px 6px var(--shadow);
+}
+
+.replay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  max-width: 92vw;
+}
+
+.replay-title {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+#replay-scrub {
+  width: min(42vw, 360px);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#replay-time {
+  min-width: 90px;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-hint {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+#lamp {
+  position: absolute;
+  left: 52px;
+  bottom: 28px;
+  text-align: center;
+}
+
+#lamp-bar {
+  position: relative;
+  width: 12px;
+  height: 90px;
+  margin: 0 auto 4px;
+  border: 2px solid var(--track-border);
+  border-radius: 8px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+#lamp-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  background: var(--lamp);
+}
+
+#lamp.low #lamp-fill {
+  background: var(--warn);
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
+#race-start {
+  border-color: var(--good);
+}
+
+#race-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+  text-shadow: 0 2px 6px var(--shadow);
+}
+
+#race-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--panel);
+}
+
+.race-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+
+.race-half.p2 {
+  left: 50%;
+}
+
+.race-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-weight: 700;
+}
+
+.race-name {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.race-keys {
+  display: block;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.race-score {
+  font-size: 30px;
+}
+
+.race-time {
+  margin-left: 10px;
+  font-size: 16px;
+}
+
+.race-msg {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.race-wind {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  fill: var(--ink);
+  transition: transform 0.4s ease-out, opacity 0.4s;
+}
+
+.race-power {
+  position: absolute;
+  left: 16px;
+  bottom: 22px;
+  width: 14px;
+  height: 130px;
+  border: 2px solid var(--track-border);
+  border-radius: 8px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.race-power-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  background: linear-gradient(to top, var(--power-low), var(--power-mid) 60%, var(--power-high));
+}
+
+#race-times {
+  font-size: 20px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.race-exit {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* --- wardrobe ------------------------------------------------------------- */
+
+#screen-wardrobe {
+  justify-content: flex-end; /* the climber stays visible on the left as a preview */
+  cursor: default;
+  background: linear-gradient(to right, transparent 30%, var(--vignette-outer));
+}
+
+.wardrobe-panel {
+  width: min(460px, 54vw);
+  background: var(--panel);
+  border-radius: 16px 0 0 16px;
+  max-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.wardrobe-panel h2,
+.wardrobe-panel h3 {
+  margin: 6px 0 10px;
+}
+
+.wardrobe-tabs button,
+.wardrobe-slot button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--track-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.wardrobe-tabs button {
+  margin-right: 6px;
+  padding: 6px 12px;
+}
+
+.wardrobe-tabs button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wardrobe-slot {
+  margin: 10px 0;
+}
+
+.wardrobe-slot-name {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+
+.wardrobe-slot button {
+  width: 42px;
+  height: 42px;
+  margin: 0 6px 6px 0;
+  padding: 5px;
+  position: relative;
+}
+
+.wardrobe-slot button .swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.wardrobe-slot button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wardrobe-slot button.locked .swatch {
+  opacity: 0.25;
+}
+
+.wardrobe-slot button.locked::after {
+  content: '\1F512';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.wardrobe-info {
+  min-height: 1.4em;
+  color: var(--accent);
+}
+
+.wardrobe-achievements {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+
+.wardrobe-achievements li {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--track);
+  opacity: 0.7;
+}
+
+.wardrobe-achievements li.done {
+  opacity: 1;
+}
+
+.wardrobe-achievements li b {
+  margin-right: 6px;
+}
+
+.wardrobe-achievements li.done b {
+  color: var(--good);
+}
+
+.wardrobe-achievements .meta {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+#unlock-banner {
+  position: fixed;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border: 2px solid var(--good);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px var(--shadow);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: unlock-pop 0.35s ease-out;
+}
+@keyframes unlock-pop {
+  from { transform: translateX(-50%) scale(0.7); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* --- challenge codes -------------------------------------------------------- */
+
+.challenge-box,
+.share {
+  margin: 10px auto;
+  cursor: default;
+}
+
+#challenge-input,
+#share-name,
+#share-code {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--track-border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  box-sizing: border-box;
+}
+
+#challenge-input {
+  width: min(320px, 80vw);
+}
+
+#share-name {
+  width: 140px;
+}
+
+#share-code {
+  display: block;
+  width: min(460px, 86vw);
+  margin: 8px auto 0;
+  font-family: monospace;
+  font-size: 12px;
+  word-break: break-all;
+  resize: none;
+}
+
+#challenge-input::placeholder,
+#share-name::placeholder {
+  color: var(--ink);
+  opacity: 0.6;
+}
+
+.challenge-msg {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.challenge-msg.bad {
+  color: var(--bad);
+}
+
+.challenge-result {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.challenge-result.good {
+  color: var(--good);
+}
+
+/* --- tutorial ------------------------------------------------------------- */
+
+#tutorial-panel {
+  position: fixed;
+  bottom: 28px; /* clear of the toasts above and the HUD in the corners */
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 84px)); /* clear of the power bar on the left */
+  box-sizing: border-box;
+  padding: 12px 18px;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  text-align: center;
+  text-shadow: 0 2px 6px var(--shadow);
+}
+
+#tutorial-panel h3 {
+  margin: 2px 0 6px;
+  color: var(--accent);
+  font-size: 22px;
+}
+
+#tutorial-panel p {
+  margin: 4px 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.tutorial-progress {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.tutorial-actions button {
+  font-size: 14px;
+}
+
+#tutorial-start {
+  border-color: var(--accent);
+}
+
+/* --- settings and accessibility ------------------------------------------------ */
+
+#screen-settings {
+  cursor: default;
+}
+
+.settings-panel {
+  width: min(620px, 94vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: left;
+  background: var(--panel);
+  border-radius: 16px;
+}
+
+.settings-panel h2,
+.settings-panel h3 {
+  margin: 8px 0;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 15px;
+}
+
+.settings-panel .bind {
+  min-width: 120px;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+
+.settings-panel .bind.capturing {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.settings-warning {
+  margin: 6px 0;
+  color: var(--warn);
+  font-size: 14px;
+}
+
+.settings-panel label {
+  display: block;
+  margin: 6px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.settings-panel input {
+  accent-color: var(--accent);
+  margin-right: 8px;
+}
+
+#captions {
+  position: fixed;
+  left: 50%;
+  top: 18%; /* below the unlock banner, above the toasts, clear of the tutorial panel */
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#captions span {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 17px;
+  text-shadow: 0 1px 4px var(--shadow);
+}
+
+/* reduced motion: no CSS animations or transitions */
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* larger text and HUD */
+body.large-text #hud,
+body.large-text .screen .panel,
+body.large-text #race-hud,
+body.large-text #tutorial-panel,
+body.large-text #unlock-banner,
+body.large-text #captions,
+body.large-text #replay {
+  zoom: 1.3;
+}
+
+/* high contrast: opaque panels, white text, strong accent and borders */
+body.high-contrast {
+  --panel: var(--hc-panel);
+  --ink: var(--hc-ink);
+  --accent: var(--hc-accent);
+  --track-border: var(--hc-border);
+  --shadow: var(--hc-shadow);
+}
+
+body.high-contrast #hud > div,
+body.high-contrast #tutorial-panel,
+body.high-contrast #captions span {
+  border: 2px solid var(--hc-border);
+}
+
+body.high-contrast .screen {
+  background: var(--hc-panel);
+}
+
+/* --- photo mode -------------------------------------------------------------- */
+
+#photo-open {
+  position: absolute;
+  top: 128px; /* below the ghost / challenge badge */
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 1;
+  border: 2px solid var(--track-border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#settings-hud {
+  position: absolute;
+  top: 180px;
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 1;
+  border: 2px solid var(--track-border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#hud.dimmed #photo-open,
+#hud.dimmed #settings-hud,
+#hud.dimmed #zone {
+  display: none;
+}
+
+#settings-language,
+#settings-quality {
+  font: inherit;
+  font-size: 15px;
+  padding: 4px 8px;
+}
+
+/* in photo mode the game's own HUD and screens are hidden (and come back unchanged) */
+body.photo-mode #hud,
+body.photo-mode #replay,
+body.photo-mode #tutorial-panel,
+body.photo-mode #captions,
+body.photo-mode #unlock-banner,
+body.photo-mode .screen,
+body.photo-mode #race-hud {
+  visibility: hidden;
+}
+
+#photo-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: min(300px, 86vw);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  text-shadow: 0 1px 4px var(--shadow);
+}
+
+#photo-panel h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+}
+
+#photo-panel label {
+  display: block;
+  margin: 7px 0 2px;
+}
+
+#photo-panel input[type='range'],
+#photo-panel select {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+#photo-panel .photo-hint,
+#photo-panel .photo-msg {
+  margin: 4px 0;
+  opacity: 0.85;
+}
+
+#photo-panel .photo-actions button {
+  margin: 4px 4px 0 0;
+  font-size: 13px;
+}
+
+#photo-show {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  font-size: 13px;
+}
+
+/* narrow screens: each race half is a phone's half width */
+@media (max-width: 700px) {
+  .race-wind {
+    top: 96px; /* below the player's panel, not over it */
+    width: 34px;
+    height: 34px;
+  }
+
+  .race-msg {
+    padding: 0 10px;
+    font-size: 20px;
+  }
+
+  .race-top {
+    left: 8px;
+    right: 8px;
+    padding: 5px 8px;
+  }
+
+  .race-score {
+    font-size: 24px;
+  }
+}
+
+/* --- biomes ----------------------------------------------------------------- */
+
+#zone {
+  position: absolute;
+  top: 14px; /* top centre: free on every screen size */
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#zone-card {
+  position: fixed;
+  top: 34%; /* below the toasts */
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90vw);
+  text-align: center;
+  color: var(--ink);
+  text-shadow: 0 2px 10px var(--shadow);
+  pointer-events: none;
+  animation: zone-card 3.6s ease-out forwards;
+}
+
+#zone-card h2 {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 52px);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+#zone-card p {
+  margin: 6px 0 0;
+  font-size: 18px;
+}
+
+@keyframes zone-card {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+body.photo-mode #zone-card {
+  visibility: hidden;
+}
+
+body.large-text #zone-card {
+  zoom: 1.3;
+}
+
+.settings-panel input[type='range'] {
+  display: block;
+  width: min(320px, 80vw);
+  margin: 4px 0 0;
+}
+
+/* --- run history ---------------------------------------------------------------- */
+
+#screen-history {
+  cursor: default;
+}
+
+.history-panel {
+  width: min(720px, 96vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: left;
+  background: var(--panel);
+  border-radius: 16px;
+}
+
+.history-panel h2,
+.history-panel h3,
+.history-panel h4 {
+  margin: 8px 0 6px;
+}
+
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.history-stat {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--track);
+}
+
+.history-stat b {
+  display: block;
+  font-size: 22px;
+  color: var(--accent);
+}
+
+.history-stat span {
+  font-size: 12px;
+}
+
+.history-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 16px;
+}
+
+.history-falls {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.history-chart {
+  display: block;
+  width: 100%;
+  height: 70px;
+  fill: var(--accent);
+  background: var(--track);
+  border-radius: 8px;
+}
+
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.history-controls label {
+  font-size: 14px;
+}
+
+.history-controls select {
+  display: block;
+  font: inherit;
+  font-size: 14px;
+  padding: 3px 6px;
+}
+
+.history-muted {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--track);
+}
+
+.history-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.history-seed {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.history-mode,
+.history-end {
+  opacity: 0.85;
+}
+
+.history-list button,
+.history-actions button,
+.history-confirm button {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
+.history-panel button.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.history-confirm {
+  padding: 10px 14px;
+  border: 2px solid var(--bad);
+  border-radius: 12px;
+}
+
+.history-panel button:focus-visible,
+.history-panel select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- climber choice ------------------------------------------------------------ */
+
+.climber-pick {
+  margin: 8px auto;
+  cursor: default;
+}
+
+.climber-title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.climber-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 4px 0;
+}
+
+.climber-row-name {
+  min-width: 70px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.climber-row button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.climber-about {
+  flex-basis: 100%;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+#climber-badge {
+  position: absolute;
+  right: 14px;
+  bottom: 28px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#hud.dimmed #climber-badge {
+  display: none;
+}
+
+.settings-hint {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* --- player profiles ------------------------------------------------------- */
+
+.profile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 6px 0 10px;
+  font-size: 15px;
+}
+
+.profile-bar select,
+.profiles-panel select,
+.profiles-panel input,
+.profiles-panel button,
+#profiles-open {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--ghost);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.profiles-panel input {
+  cursor: text;
+  border-radius: 10px;
+}
+
+.profile-race {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+#screen-profiles {
+  cursor: default;
+}
+
+body.profiles-open #screen-start {
+  display: none;
+}
+
+.profiles-panel {
+  width: min(520px, 96vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.profiles-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+
+.profiles-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--track);
+}
+
+.profiles-name {
+  flex: 1 1 auto;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.profiles-active {
+  color: var(--good);
+  font-size: 13px;
+}
+
+.profiles-panel button.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.profiles-panel button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.profiles-confirm {
+  padding: 10px 14px;
+  border: 2px solid var(--bad);
+  border-radius: 12px;
+}
+
+.profiles-msg {
+  min-height: 1.4em;
+  color: var(--accent);
+}
+
+.profiles-panel button:focus-visible,
+.profiles-panel input:focus-visible,
+.profile-bar select:focus-visible,
+#profiles-open:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#profile-badge {
+  position: absolute;
+  right: 14px;
+  bottom: 54px;
+  max-width: 40vw;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#hud.dimmed #profile-badge {
+  display: none;
+}
